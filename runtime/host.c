@@ -773,6 +773,16 @@ int soa_host_special(SoaHostCall* call, SoaHostSpecial* get, const SoaHostSpecia
     return 1;
 }
 
+int soa_host_gqr(SoaHostCall* call, unsigned index, uint32_t* get, const uint32_t* set)
+{
+    CpuState* s;
+    if (!call || !call->runtime || !t_guest || index > 7) return 0;
+    s = (CpuState*)call->runtime;
+    if (get) *get = s->gqr[index];
+    if (set) s->gqr[index] = *set;
+    return 1;
+}
+
 
 #include "gx_register.h"
 

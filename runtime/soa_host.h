@@ -975,6 +975,17 @@ typedef struct {
 SOA_HOST_API int soa_host_game_exact(SoaHostCall* call, uint32_t address, uint32_t lr, unsigned flags);
 SOA_HOST_API int soa_host_special(SoaHostCall* call, SoaHostSpecial* get, const SoaHostSpecial* set);
 
+/* ---- The graphics quantization registers (within ABI 24; docs/SWAP.md "The GQRs") ----
+ *
+ * A function to resolve by name, as soa_host_back_edge: a runtime without it changes nothing, and an answer that needs
+ * it refuses its call before writing anything. soa_host_gqr(call, index, get, set) reads the game's GQR[index] (0 to 7,
+ * the paired-single loads' and stores' quantization, cpu.h's psq_load and psq_store) into *get (if not null) and then,
+ * if set is not null, writes *set into it: for a native answer of a function that sets a GQR, as Ninja's colour
+ * conversions set GQR1 before their psq_st and psq_l, and leave it set. The register is the game's state: OSSaveContext
+ * writes all eight into the thread's context in memory (threads.c, CTX_GQR) and OSLoadContext reads them back. Only on
+ * the game's thread inside an answer or event. Returns 1, or 0 off the game's thread or for an index past 7. */
+SOA_HOST_API int soa_host_gqr(SoaHostCall* call, unsigned index, uint32_t* get, const uint32_t* set);
+
 /* ---- Interrupt delivery for a native answer's loops (within ABI 24; docs/SWAP.md) ----
  *
  * A function to resolve by name: a runtime before it has none, and nothing

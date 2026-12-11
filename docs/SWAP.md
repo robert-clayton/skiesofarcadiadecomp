@@ -380,6 +380,24 @@ own blocks and not its callees': every function that talks to GX directly,
 the list a native draw (soa-ue5's Layer 2) has to cover. docs/RECORD.md, "Who
 writes the pipe", has the format and a measured census.
 
+### The GQRs (within ABI 24)
+
+The eight graphics quantization registers say how `psq_l` and `psq_st` read
+and write a paired single (cpu.h's `psq_load` and `psq_store`: a float, or a
+byte or halfword scaled by a power of two). The SDK sets GQR2 to GQR7 once;
+Ninja's two colour conversions (`0x8029EE28`, four floats to four bytes, and
+`0x8029EE50`, back) set GQR1 to `0x08040804` (unsigned bytes, scale 8) before
+their own `psq_st` and `psq_l`, and leave it set. A GQR is the game's state:
+OSSaveContext writes all eight into the thread's context in memory (threads.c,
+`CTX_GQR`) and OSLoadContext reads them back, so an answer that does the
+conversion without setting GQR1 leaves a thread's saved context different.
+
+`soa_host_gqr(call, index, get, set)` reads GQR[index] into `*get` and then
+writes `*set` into it (either may be null), on the game's thread inside an
+answer or event; 0 off it or for an index past 7. Resolved by name, as
+`soa_host_back_edge` is: a host's rule that needs it is off on a runtime
+without it.
+
 ### The no-FIFO mode (within ABI 24)
 
 `SOA_GX=off` turns the command processor's model (`gx.c`) and the renderer
